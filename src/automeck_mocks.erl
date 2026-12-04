@@ -114,10 +114,9 @@ generate_mocks(Mocks) ->
 generate_mocks([], Accum) ->
     lists:usort(Accum);
 generate_mocks([{Mod, Name, Codes}|T], Accum) ->
-    case catch meck:new(Mod) of
-        ok ->
-            ok;
-        {'EXIT', {{already_started, _}, _}} ->
+    try meck:new(Mod)
+    catch
+        error:{already_started, _} ->
             ok
     end,
     [meck:expect(Mod, Name, automeck_compile:compile(Code)) || Code <- Codes],
